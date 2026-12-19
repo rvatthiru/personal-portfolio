@@ -1,7 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import Segmented from "@/components/ui/Segmented";
 import { sceneData, type VibrantSceneId } from "@/data/story";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -11,7 +13,15 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * a muted grid, and the accent on the one series that matters. Bars draw in once
  * when the scene opens; nothing loops.
  */
-function Sheet({ title, meta, children }: { title: string; meta?: string; children: React.ReactNode }) {
+function Sheet({
+  title,
+  meta,
+  children,
+}: {
+  title: string;
+  meta?: string;
+  children: React.ReactNode;
+}) {
   return (
     <figure className="flex flex-col rounded-md border border-line bg-canvas">
       <figcaption className="flex items-baseline justify-between gap-4 border-b border-line px-4 py-3">
@@ -52,31 +62,57 @@ function Flow({ steps }: { steps: readonly string[] }) {
 
 function FoundationVisual() {
   const d = sceneData.foundation;
+  const [sel, setSel] = useState(3);
   return (
-    <Sheet title="Analytics stack" meta="Live">
+    <Sheet title="Analytics stack" meta="Select a step">
       <ol className="relative">
-        <span className="absolute bottom-4 left-[11px] top-4 w-px bg-line-strong" aria-hidden />
-        {d.stack.map((s, i) => {
-          const key = s.name === "Cube.js";
+        <span className="absolute bottom-5 left-[11px] top-5 w-px bg-line-strong" aria-hidden />
+        {d.stack.map((st, i) => {
+          const on = i === sel;
           return (
-            <li key={s.name} className="relative flex items-center gap-3 py-2">
-              <span
-                className={`relative grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-xs ${
-                  key ? "border-accent bg-accent text-white" : "border-line-strong bg-paper text-ink-muted"
+            <li key={st.name} className="relative">
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => setSel(i)}
+                onMouseEnter={() => setSel(i)}
+                className={`relative flex w-full items-center gap-3 rounded-lg px-1 py-2 text-left transition-colors duration-150 ${
+                  on ? "bg-paper" : "hover:bg-paper/60"
                 }`}
               >
-                {i + 1}
-              </span>
-              <span className="min-w-0 flex-1 text-[15px] font-medium">{s.name}</span>
-              <span className="shrink-0 text-right text-sm text-ink-body">{s.role}</span>
+                <span
+                  className={`relative grid h-6 w-6 shrink-0 place-items-center rounded-full border font-mono text-xs transition-colors duration-150 ${
+                    on ? "border-accent bg-accent text-white" : "border-line-strong bg-paper text-ink-muted"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 text-[15px] font-medium">{st.name}</span>
+                <span className="shrink-0 text-right text-sm text-ink-body">{st.role}</span>
+              </button>
             </li>
           );
         })}
       </ol>
-      <p className="mt-auto flex gap-2 border-t border-line pt-4 text-sm text-ink-body">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden />
-        Data contracts with IT catch column, type and naming changes before they break a report.
-      </p>
+      <div className="mt-auto border-t border-line pt-4" aria-live="polite">
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={sel}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="text-sm leading-relaxed text-ink-body"
+            data-testid="stack-detail"
+          >
+            {d.stack[sel].detail}
+          </motion.p>
+        </AnimatePresence>
+        <p className="mt-3 flex gap-2 text-sm text-ink-body">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" strokeWidth={1.5} aria-hidden />
+          Data contracts with IT catch column, type and naming changes before they break a report.
+        </p>
+      </div>
     </Sheet>
   );
 }
@@ -84,6 +120,7 @@ function FoundationVisual() {
 function AttributionVisual() {
   const d = sceneData.attribution;
   const pct = (d.tracked / d.total) * 100;
+  const [sel, setSel] = useState(0);
   return (
     <Sheet title="2025 revenue" meta="Tracked, not incremental">
       <div>
@@ -103,20 +140,47 @@ function AttributionVisual() {
           <span className="text-ink-muted tabular-nums">${d.total}M total</span>
         </div>
       </div>
-      <dl className="mt-auto divide-y divide-line border-t border-line">
-        {d.metrics.map((m) => (
-          <div key={m.k} className="grid grid-cols-[3.5rem_1fr] gap-3 py-3">
-            <dt className="font-mono text-sm font-medium">{m.k}</dt>
-            <dd className="text-sm text-ink-body">{m.line}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-auto border-t border-line pt-3">
+        <p className="text-sm text-ink-body">How each channel is read</p>
+        <ul className="mt-2 divide-y divide-line">
+          {d.metrics.map((m, i) => {
+            const on = i === sel;
+            return (
+              <li key={m.k}>
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  onClick={() => setSel(i)}
+                  className="grid w-full grid-cols-[3.5rem_1fr] gap-3 rounded py-2.5 text-left transition-colors duration-150 hover:bg-paper/60"
+                >
+                  <span className={`font-mono text-sm font-medium ${on ? "text-accent-deep" : ""}`}>{m.k}</span>
+                  <span className="text-sm text-ink-body">{m.line}</span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {on && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2, ease }}
+                      className="overflow-hidden pb-2.5 pl-[4.25rem] font-mono text-xs text-ink-muted"
+                    >
+                      {m.calc}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </Sheet>
   );
 }
 
 function DiagnosisVisual() {
   const d = sceneData.diagnosis;
+  const [view, setView] = useState<"both" | "q1" | "q2">("both");
   const max = 25;
   const fmt = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}%`;
 
@@ -140,14 +204,16 @@ function DiagnosisVisual() {
 
   return (
     <Sheet title="Growth vs last year, four markets" meta="Q1 · Q2">
-      <div className="flex gap-4 text-xs text-ink-body">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-3 rounded-sm bg-ink-muted/45" aria-hidden /> Q1
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-3 rounded-sm bg-accent" aria-hidden /> Q2
-        </span>
-      </div>
+      <Segmented
+        label="Quarter shown"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "both", label: "Compare" },
+          { value: "q1", label: "Q1" },
+          { value: "q2", label: "Q2" },
+        ]}
+      />
       <div className="space-y-4">
         {d.rows.map((r, i) => (
           <div key={r.label}>
@@ -155,8 +221,10 @@ function DiagnosisVisual() {
             {[
               { q: "Q1", v: r.q1, tone: "neutral" as const },
               { q: "Q2", v: r.q2, tone: "accent" as const },
-            ].map((b, j) => (
-              <div key={b.q} className="mt-1.5 flex items-center gap-3">
+            ]
+              .filter((b) => view === "both" || view === b.q.toLowerCase())
+              .map((b, j) => (
+              <div key={`${view}-${b.q}`} className="mt-1.5 flex items-center gap-3">
                 <span className="w-6 font-mono text-xs text-ink-muted">{b.q}</span>
                 <Diverging v={b.v} tone={b.tone} delay={0.05 * (i * 2 + j)} />
                 <span
@@ -194,7 +262,10 @@ function CrmVisual() {
         <p className="text-sm text-ink-body">11 health signals</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {d.signals.map((s) => (
-            <li key={s} className="rounded border border-line bg-paper px-2 py-1 text-sm">
+            <li
+              key={s}
+              className="rounded border border-line bg-paper px-2 py-1 text-sm transition-colors duration-150 hover:border-accent/50"
+            >
               {s}
             </li>
           ))}
@@ -298,8 +369,19 @@ function SlackVisual() {
 
 function AlertsVisual() {
   const d = sceneData.alerts;
+  const [view, setView] = useState<"both" | "before" | "after">("both");
   return (
     <Sheet title="Turnaround, 75th percentile" meta={d.window}>
+      <Segmented
+        label="Window shown"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "both", label: "Both" },
+          { value: "before", label: "Before" },
+          { value: "after", label: "After" },
+        ]}
+      />
       <div className="space-y-5">
         {d.rows.map((r, i) => (
           <div key={r.label}>
@@ -310,8 +392,10 @@ function AlertsVisual() {
             {[
               { t: "Before", v: r.before, tone: "neutral" as const },
               { t: "After", v: r.after, tone: "accent" as const },
-            ].map((b, j) => (
-              <div key={b.t} className="mt-1.5 flex items-center gap-3">
+            ]
+              .filter((b) => view === "both" || view === b.t.toLowerCase())
+              .map((b, j) => (
+              <div key={`${view}-${b.t}`} className="mt-1.5 flex items-center gap-3">
                 <span className="w-12 text-xs text-ink-muted">{b.t}</span>
                 <Bar pct={(b.v / r.before) * 100} tone={b.tone} delay={0.05 * (i * 2 + j)} />
                 <span className="w-12 text-right font-mono text-xs tabular-nums">{b.v}h</span>

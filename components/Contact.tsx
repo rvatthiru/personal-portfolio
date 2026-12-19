@@ -4,6 +4,7 @@ import emailjs from "@emailjs/browser";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, CircleAlert, CircleCheck, Download, Linkedin, Mail } from "lucide-react";
 import { useState } from "react";
+import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { profile } from "@/data/story";
 
@@ -87,7 +88,7 @@ export default function Contact() {
           intro="Open to revenue and commercial data analyst, BI analyst and revenue operations roles. Based in San Jose and open to relocation."
         />
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+        <Reveal className="mt-8 grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
           <form onSubmit={submit} noValidate className="card p-5 md:p-6" aria-describedby="form-status">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -211,7 +212,7 @@ export default function Contact() {
               ))}
             </ul>
           </div>
-        </div>
+        </Reveal>
 
         <footer className="mt-16 flex flex-wrap justify-between gap-2 border-t border-line pt-6 text-sm text-ink-muted">
           <span>

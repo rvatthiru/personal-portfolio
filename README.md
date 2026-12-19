@@ -8,7 +8,7 @@ A one-page portfolio for a Senior Associate Data Analyst at Vibrant America. It 
 
 - Next.js 15 (App Router), React 18, TypeScript
 - Tailwind CSS 3 (`tailwind.config.ts`, `app/globals.css`)
-- Framer Motion for the hero entrance, tab changes and chart draw-ins (reduced motion honored)
+- Framer Motion for the hero entrance, count-ups, scroll progress, timeline, tab indicator and chart draw-ins (reduced motion honored; nothing loops)
 - Lucide icons, EmailJS for the contact form
 - Playwright for end-to-end tests
 
@@ -37,6 +37,15 @@ npm run test:e2e     # run `npm run build` first; it starts `next start` on port
 | `components/Experience.tsx`, `Projects.tsx`, `Skills.tsx`, `Contact.tsx` | The remaining sections |
 | `tests/site.spec.ts` | Clicks every nav link, tab, key, link and form state at 1440, 768 and 390 px |
 | `app/opengraph-image.tsx`, `app/icon.tsx` | Generated social image and favicon |
+
+## Interactions
+
+- Hero: headline words rise in, result-sheet numbers count up, evidence flags explain themselves on hover or focus
+- Vibrant America: sliding tab pill, previous / next, a tour you start yourself (plays once, stops on any click), and charts you can click (stack steps, metric formulas, Q1 / Q2, before / after)
+- Experience: a timeline rail that fills as you scroll
+- Projects: filter by evidence flag
+- Skills: select a skill to see where it was used, with links into the matching scene
+- The portrait comes from a private Google Drive file, so it only shows for viewers with access; everyone else sees initials
 
 ## Content rules
 

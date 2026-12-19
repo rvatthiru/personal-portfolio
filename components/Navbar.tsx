@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import ScrollProgress from "@/components/ScrollProgress";
 import { chapters, profile } from "@/data/story";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -105,6 +106,8 @@ export default function Navbar() {
           </button>
         </div>
       </nav>
+
+      <ScrollProgress />
 
       <AnimatePresence>
         {open && (

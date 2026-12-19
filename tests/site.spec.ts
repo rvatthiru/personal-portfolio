@@ -6,14 +6,27 @@ function watchErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(`console: ${m.text()}`);
+    if (m.type() !== "error") return;
+    // The portrait is a private Drive file by design; a blocked load is handled by the initials fallback.
+    if (m.location().url.includes("googleusercontent") || m.text().includes("googleusercontent")) return;
+    errors.push(`console: ${m.text()}`);
   });
   return errors;
 }
 
+const PHOTO = "**/lh3.googleusercontent.com/**";
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64"
+);
+// What a visitor without access gets from a private Drive file: a 200 HTML page.
+const privatePhoto = (page: Page) =>
+  page.route(PHOTO, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<html>Sign in</html>" }));
+
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 test.beforeEach(async ({ page }) => {
+  await privatePhoto(page);
   await page.goto("/");
 });
 
@@ -21,6 +34,8 @@ test("loads with the right title, content and no errors", async ({ page }) => {
   const errors = watchErrors(page);
   await page.reload({ waitUntil: "networkidle" });
   await expect(page).toHaveTitle(`${profile.name} · ${profile.role}`);
+  await expect(page.locator("#top")).toContainText(profile.headline);
+  await expect(page.locator("#top")).toContainText(`${profile.role} at ${profile.company}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.name);
   await expect(page.locator("body")).toContainText("Senior Associate Data Analyst");
   await expect(page.locator("body")).not.toContainText("Sales Strategy & Operations");
@@ -204,6 +219,7 @@ test("renders fully with reduced motion", async ({ browser }) => {
 });
 
 test("all images load and all in-page anchors resolve", async ({ page }) => {
+  await page.waitForLoadState("networkidle");
   const broken = await page.evaluate(() =>
     Array.from(document.images).filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src)
   );
@@ -214,4 +230,148 @@ test("all images load and all in-page anchors resolve", async ({ page }) => {
       .filter((id) => id && !document.getElementById(id))
   );
   expect(missing).toEqual([]);
+});
+
+test("portrait shows when the photo loads and falls back to initials when it does not", async ({ page }) => {
+  // Blocked (the default stub): no image element is left behind, initials stay.
+  await expect(page.getByTestId("avatar").locator("img")).toHaveCount(0);
+  await expect(page.getByTestId("avatar")).toContainText(profile.initials);
+
+  // Allowed: the image is kept.
+  await page.unroute(PHOTO);
+  await page.route(PHOTO, (r) => r.fulfill({ status: 200, contentType: "image/png", body: PNG }));
+  await page.reload();
+  const img = page.getByTestId("avatar").locator("img");
+  await expect(img).toHaveCount(1);
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("hero numbers count up to their final values", async ({ page }) => {
+  const sheet = page.locator("figure[aria-labelledby=sheet-caption]");
+  await sheet.scrollIntoViewIfNeeded();
+  const nums = sheet.locator("dt span[aria-hidden]");
+  await expect(nums).toHaveText(["$108M", "~$75M", "4.4×", "25+"]);
+});
+
+test("scroll progress line grows as you scroll", async ({ page }) => {
+  const bar = page.getByTestId("scroll-progress");
+  const scale = () => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  const top = await scale();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(scale).toBeGreaterThan(top + 0.8);
+});
+
+test("previous, next and the guided tour drive the scene explorer", async ({ page }) => {
+  const count = page.getByTestId("scene-count");
+  const n = vibrantScenes.length;
+  await expect(count).toHaveText(`1 of ${n}`);
+  await page.getByRole("button", { name: "Next scene" }).click();
+  await expect(count).toHaveText(`2 of ${n}`);
+  await expect(page.locator(`#vtab-${vibrantScenes[1].id}`)).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Previous scene" }).click();
+  await page.getByRole("button", { name: "Previous scene" }).click(); // wraps to the last
+  await expect(count).toHaveText(`${n} of ${n}`);
+
+  // The tour starts only when asked, advances by itself, and stops on any manual choice.
+  await page.locator(`#vtab-${vibrantScenes[0].id}`).click();
+  const play = page.getByRole("button", { name: "Play tour" });
+  await play.click();
+  await expect(page.getByRole("button", { name: "Pause tour" })).toHaveAttribute("aria-pressed", "true");
+  await expect(count).toHaveText(`2 of ${n}`, { timeout: 9000 });
+  await page.getByRole("button", { name: "Pause tour" }).click();
+  await expect(page.getByRole("button", { name: "Play tour" })).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(6500);
+  await expect(count).toHaveText(`2 of ${n}`); // paused: it stayed put
+});
+
+test("charts respond to clicks: stack steps, metrics, quarters, before/after", async ({ page }) => {
+  const panel = page.getByRole("tabpanel");
+
+  await page.locator("#vtab-foundation").click();
+  const detail = page.getByTestId("stack-detail");
+  await panel.getByRole("button", { name: /Airbyte/ }).click();
+  await expect(detail).toContainText("Pulls each source system");
+  await panel.getByRole("button", { name: /^3\s*dbt/ }).click();
+  await expect(detail).toContainText("tested models");
+
+  await page.locator("#vtab-attribution").click();
+  await panel.getByRole("button", { name: /CPA/ }).click();
+  await expect(panel).toContainText("new accounts it brought in");
+  await expect(panel.getByRole("button", { name: /CPA/ })).toHaveAttribute("aria-expanded", "true");
+
+  await page.locator("#vtab-diagnosis").click();
+  const quarter = panel.getByRole("radiogroup", { name: "Quarter shown" });
+  const bars = (q: string) => panel.locator("figure").getByText(q, { exact: true });
+  await expect(bars("Q1")).toHaveCount(4); // 3 bars + the toggle
+  await expect(bars("Q2")).toHaveCount(4);
+  await quarter.getByRole("radio", { name: "Q2" }).click();
+  await expect(quarter.getByRole("radio", { name: "Q2" })).toHaveAttribute("aria-checked", "true");
+  await expect(panel.getByText("+12.4%", { exact: true }).last()).toBeVisible();
+  await expect(panel.getByText("+22.0%", { exact: true })).toHaveCount(0);
+  await quarter.getByRole("radio", { name: "Compare" }).click();
+  await expect(panel.getByText("+22.0%", { exact: true })).toHaveCount(1);
+
+  await page.locator("#vtab-alerts").click();
+  const win = panel.getByRole("radiogroup", { name: "Window shown" });
+  await win.getByRole("radio", { name: "After" }).click();
+  await expect(panel.getByText("221h")).toHaveCount(0);
+  await expect(panel.getByText("177h")).toHaveCount(1);
+  await win.getByRole("radio", { name: "Before" }).click();
+  await expect(panel.getByText("221h")).toHaveCount(1);
+  await expect(panel.getByText("177h")).toHaveCount(0);
+});
+
+test("evidence flags explain themselves on hover and focus", async ({ page }) => {
+  const flag = page.locator("#top [tabindex='0']").filter({ hasText: "Tracked" });
+  await flag.scrollIntoViewIfNeeded();
+  await flag.hover();
+  await expect(page.locator("#top").getByRole("tooltip").filter({ hasText: "not incremental" })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await flag.focus();
+  await expect(page.locator("#top").getByRole("tooltip").filter({ hasText: "not incremental" })).toBeVisible();
+});
+
+test("project filter shows only the chosen evidence flag", async ({ page }) => {
+  const filters = page.getByRole("group", { name: "Filter projects by evidence flag" });
+  const cards = page.getByTestId("project-list").locator("> li");
+  await expect(cards).toHaveCount(4);
+  await filters.getByRole("button", { name: /^Scenario/ }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Premium cross-sell sizing");
+  await filters.getByRole("button", { name: /^Measured/ }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Lab tour event ROI");
+  await filters.getByRole("button", { name: "All" }).click();
+  await expect(cards).toHaveCount(4);
+  await expect(filters.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("selecting a skill shows where it was used and links into the explorer", async ({ page }) => {
+  const usage = page.getByTestId("skill-usage");
+  await expect(usage).toHaveCount(0);
+
+  await page.locator("#skills").getByRole("button", { name: "dbt", exact: true }).click();
+  await expect(usage).toContainText("Where I used dbt");
+  await expect(usage).toContainText("Data foundation");
+  await page.locator("#skills").getByRole("button", { name: "dbt", exact: true }).click(); // toggles off
+  await expect(usage).toHaveCount(0);
+
+  await page.locator("#skills").getByRole("button", { name: "Forecasting", exact: true }).click();
+  await expect(usage).toContainText("UST");
+
+  await page.locator("#skills").getByRole("button", { name: "Zendesk API", exact: true }).click();
+  await usage.getByRole("link", { name: /Lab alerts/ }).click();
+  await expect(page).toHaveURL(/#vibrant$/);
+  await expect(page.locator("#vtab-alerts")).toHaveAttribute("aria-selected", "true");
+
+  await page.locator("#skills").getByRole("button", { name: "Cursor", exact: true }).click();
+  await expect(usage).toContainText("Not tied to one project");
+});
+
+test("the timeline rail is present and every role renders its bullets", async ({ page }) => {
+  await expect(page.getByTestId("timeline-fill")).toBeAttached();
+  const rows = page.locator("#experience ol > li");
+  await expect(rows).toHaveCount(5);
+  for (const row of await rows.all()) expect(await row.locator("ul li").count()).toBeGreaterThanOrEqual(2);
+  await expect(page.locator("#vibrant article ul > li")).toHaveCount(6);
 });

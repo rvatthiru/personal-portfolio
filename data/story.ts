@@ -14,7 +14,9 @@ export const profile = {
   name: "Thirunarayanan Raman",
   initials: "TR",
   role: "Senior Associate Data Analyst",
-  focus: "Revenue & GTM Analytics",
+  focus: "Strategy & Operations",
+  /** Positioning headline for the hero. The real HR title above stays on the job card. */
+  headline: "Strategy & Operations Analyst",
   company: "Vibrant America",
   location: "San Jose, CA",
   relocation: "Open to relocation",
@@ -22,6 +24,8 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/thirunarayanan-raman",
   linkedinHandle: "thirunarayanan-raman",
   resume: "https://drive.google.com/file/d/16_6ZrvXWoXIyaqSFytwp9hftk_3WHi7U/view?usp=sharing",
+  /** Private Drive photo: it renders only for viewers signed in with access; everyone else sees the initials avatar. */
+  photo: "https://lh3.googleusercontent.com/d/18ECZkFHFAYhSf_fsIHOaJPfECAxrlJII",
 };
 
 /** Navigation, in page order. */
@@ -39,11 +43,12 @@ export type Stat = { value: string; label: string; flag: Flag };
 
 export const hero = {
   pitch:
-    "I build the revenue reporting, attribution and customer analytics that the COO and sales leaders of a $108M diagnostics lab plan from.",
+    "I turn sales, customer and operations data into the weekly numbers, growth diagnoses and account priorities that the COO and sales leaders of a $108M diagnostics lab act on.",
   credentials: [
     "4+ years in analytics",
     "M.S. Business Analytics & AI, UT Dallas, GPA 3.97",
     "Microsoft Data Analyst Associate",
+    "Applied Machine Learning certification",
   ],
   stats: [
     { value: "$108M", label: "2025 revenue of the business I report on", flag: "Reported" },
@@ -64,6 +69,7 @@ export const vibrant = {
   bullets: [
     "Built weekly revenue and pipeline reporting in SQL and Power BI for the COO, 3 sales directors and 20 reps of a $108M B2B business",
     "Broke Q2 revenue growth (+12.4% YoY) into order, price and new-customer drivers, showing higher order values were masking a drop in signups",
+    "Showed that a customer's first three orders predict lifetime value (top cohort 4.4× the bottom by order 10), which shaped HubSpot retention workflows",
     "Attributed ~$75M of tracked 2025 revenue across sales and marketing touchpoints and reported ROAS, CPA and NRR by channel",
     "Automated lab turnaround alerts with Python, Airflow and Zendesk, cutting 75th-percentile receive-to-approve time by 44 hours (20%)",
     "Built the dbt models and Cube.js metric layer behind a Slack AI analytics assistant now used by 25+ colleagues",
@@ -178,20 +184,20 @@ export const vibrantScenes: VibrantScene[] = [
 export const sceneData = {
   foundation: {
     stack: [
-      { name: "Airbyte", role: "Ingest" },
-      { name: "ClickHouse · BigQuery", role: "Warehouse" },
-      { name: "dbt", role: "Models and tests" },
-      { name: "Cube.js", role: "Metric layer" },
-      { name: "Power BI · HubSpot · Slack", role: "Where people read it" },
+      { name: "Airbyte", role: "Ingest", detail: "Pulls each source system into the warehouse on a schedule." },
+      { name: "ClickHouse · BigQuery", role: "Warehouse", detail: "Stores the raw data and the modeled tables reports read from." },
+      { name: "dbt", role: "Models and tests", detail: "Turns raw tables into tested models, with contracts agreed with IT." },
+      { name: "Cube.js", role: "Metric layer", detail: "Defines each metric once, so every report and the Slack assistant return the same number." },
+      { name: "Power BI · HubSpot · Slack", role: "Where people read it", detail: "Dashboards, CRM fields and Slack answers all read from the metric layer." },
     ],
   },
   attribution: {
     total: 108,
     tracked: 75,
     metrics: [
-      { k: "ROAS", line: "Revenue touched per dollar of spend" },
-      { k: "CPA", line: "What it cost to win a new account" },
-      { k: "NRR", line: "Did existing customers grow, after churn" },
+      { k: "ROAS", line: "Revenue touched per dollar of spend", calc: "Revenue from touched orders ÷ spend on the channel" },
+      { k: "CPA", line: "What it cost to win a new account", calc: "Spend on the channel ÷ new accounts it brought in" },
+      { k: "NRR", line: "Did existing customers grow, after churn", calc: "Revenue now from last year's customers ÷ their revenue a year ago" },
     ],
   },
   diagnosis: {
@@ -267,6 +273,7 @@ export const experience: Role[] = [
     bullets: [
       "Built a member-utilization dashboard in SQL and Power BI that flagged under-active accounts and surfaced $15M+ in lending opportunities",
       "Automated loan-document intake with Power Apps, Power Automate and SQL, cutting processing delays 40%",
+      "Added automated eligibility checks and routing to the funding workflow, raising on-time, SLA-compliant disbursements 60%",
     ],
   },
   {
@@ -278,6 +285,7 @@ export const experience: Role[] = [
     bullets: [
       "GPA 3.97 · Scholar with High Distinction · Dean's Excellence Scholarship",
       "Coursework in predictive analytics, machine learning, A/B testing and LLMs",
+      "Certified Microsoft Data Analyst Associate (DA-100, 2021) and Applied Machine Learning",
     ],
   },
   {
@@ -289,6 +297,8 @@ export const experience: Role[] = [
     bullets: [
       "Built a Prophet demand forecast (RMSE 2.68 on holdout) used for FY25 revenue planning and target setting",
       "Built signal-based lead scoring and routing for SDRs and AEs, lifting conversion 6% and cutting CAC by $300 per user",
+      "Partnered with marketing on A/B tests in SQL that found an 8% lift in conversion for the winning campaign variant",
+      "Segmented customers into value tiers with K-means clustering to prioritize retention and expansion campaigns",
     ],
   },
   {
@@ -300,6 +310,8 @@ export const experience: Role[] = [
     bullets: [
       "Analyzed spend across 100+ partner accounts and refocused coverage on top partners, delivering $2.5M in annual savings",
       "Built Power BI partner scorecards for leadership reviews, raising on-time compliance 20%",
+      "Automated partner onboarding requests and approvals with Power Platform, cutting cycle time 50%",
+      "Ran Power BI training for 20+ employees, so managers could build and read their own reports",
     ],
   },
   {
@@ -311,6 +323,8 @@ export const experience: Role[] = [
     bullets: [
       "Analyzed pricing and consumption data for a utility client, finding 12% higher churn in underpriced regions",
       "Ran root-cause analysis on ServiceNow incidents and redesigned escalation, reducing high-priority SLA breaches 40%",
+      "Automated executive reporting from Hadoop (HiveQL) into Power BI, cutting leadership time-to-insight 20%",
+      "Replaced static PowerPoint packs with interactive Power BI reports, cutting report update work 90%",
     ],
   },
 ];
@@ -360,3 +374,21 @@ export const skills = [
   { name: "Data stack", items: ["dbt", "Airflow", "Airbyte", "BigQuery", "ClickHouse", "Cube.js", "SQL Server", "MySQL"] },
   { name: "CRM, ML and AI", items: ["HubSpot", "Hightouch", "Zendesk API", "Prophet", "K-means", "XGBoost", "Claude", "Cursor"] },
 ];
+
+/**
+ * Words that show a skill was used, matched against scene tools and text, and experience bullets.
+ * Skills not listed here are matched on their own name.
+ */
+export const skillKeys: Record<string, string[]> = {
+  "Python (pandas)": ["python"],
+  Forecasting: ["forecast"],
+  "Cohort and LTV analysis": ["lifetime value"],
+  Attribution: ["attribution", "attributed"],
+  "KPI design": ["scorecard", "kpi"],
+  "Executive dashboards": ["dashboard", "executive reporting"],
+  "Automated reporting": ["automated", "automat"],
+  "Zendesk API": ["zendesk"],
+  "K-means": ["k-means"],
+  Claude: [],
+  Cursor: [],
+};
