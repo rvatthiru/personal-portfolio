@@ -92,8 +92,7 @@ export default function VibrantAmerica() {
           <article className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr] lg:gap-12">
             <header>
               <h3 className="text-lg font-medium">{vibrant.role}</h3>
-              <p className="text-base text-ink-body">{vibrant.focus}</p>
-              <p className="mt-2 text-sm text-ink-muted">
+              <p className="mt-1 text-sm text-ink-muted">
                 {vibrant.location} · {vibrant.context}
               </p>
             </header>

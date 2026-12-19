@@ -27,7 +27,7 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 96, lineHeight: 1.04, letterSpacing: -2 }}>{profile.name}</div>
           <div style={{ marginTop: 20, fontSize: 40, color: "#5E554A" }}>
-            {`${profile.role} · ${profile.focus}`}
+            {profile.role}
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28 }}>

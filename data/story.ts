@@ -2,7 +2,8 @@
  * All copy, numbers and links live here. Components only render what they find.
  *
  * Rules (from the job-hunt workspace CLAUDE.md, which is the source of truth):
- * - Real titles only. Vibrant America = "Senior Associate Data Analyst" plus a focus line.
+ * - Title: the owner chose "Strategy & Operations Analyst" for the whole site (2026-12-19). It differs from the HR
+ *   title on the resume (Senior Associate Data Analyst), so say so plainly if a recruiter asks.
  * - Only canonical numbers from WORKS_INVENTORY.md and the resume masters. Never invent one.
  * - Every number carries an evidence flag that says how solid it is.
  * - No internal data: no patient, clinic or customer names, no internal row counts.
@@ -13,10 +14,7 @@ import type { Flag } from "@/lib/accent";
 export const profile = {
   name: "Thirunarayanan Raman",
   initials: "TR",
-  role: "Senior Associate Data Analyst",
-  focus: "Strategy & Operations",
-  /** Positioning headline for the hero. The real HR title above stays on the job card. */
-  headline: "Strategy & Operations Analyst",
+  role: "Strategy & Operations Analyst",
   company: "Vibrant America",
   location: "San Jose, CA",
   relocation: "Open to relocation",
@@ -63,7 +61,6 @@ export const hero = {
 export const vibrant = {
   period: "Aug 2025 – present",
   role: profile.role,
-  focus: profile.focus,
   location: "San Jose, CA",
   context: "B2B diagnostics lab serving clinics",
   bullets: [

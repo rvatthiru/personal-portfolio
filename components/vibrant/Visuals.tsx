@@ -149,30 +149,32 @@ function AttributionVisual() {
               <li key={m.k}>
                 <button
                   type="button"
-                  aria-expanded={on}
+                  aria-pressed={on}
                   onClick={() => setSel(i)}
                   className="grid w-full grid-cols-[3.5rem_1fr] gap-3 rounded py-2.5 text-left transition-colors duration-150 hover:bg-paper/60"
                 >
                   <span className={`font-mono text-sm font-medium ${on ? "text-accent-deep" : ""}`}>{m.k}</span>
                   <span className="text-sm text-ink-body">{m.line}</span>
                 </button>
-                <AnimatePresence initial={false}>
-                  {on && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2, ease }}
-                      className="overflow-hidden pb-2.5 pl-[4.25rem] font-mono text-xs text-ink-muted"
-                    >
-                      {m.calc}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
               </li>
             );
           })}
         </ul>
+        <div className="mt-2 min-h-10 border-t border-line pt-3" aria-live="polite">
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={sel}
+              data-testid="metric-formula"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="font-mono text-xs leading-relaxed text-ink-body"
+            >
+              {d.metrics[sel].k} = {d.metrics[sel].calc}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </div>
     </Sheet>
   );

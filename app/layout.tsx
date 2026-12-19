@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 const siteUrl = "https://personal-portfolio-eight-mocha-95.vercel.app";
 const title = `${profile.name} · ${profile.role}`;
 const description =
-  "Senior Associate Data Analyst at Vibrant America, a B2B diagnostics lab: revenue reporting, attribution, customer analytics and the data stack behind them.";
+  "Strategy & Operations Analyst at Vibrant America, a B2B diagnostics lab: revenue reporting, attribution, customer analytics and the data stack behind them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

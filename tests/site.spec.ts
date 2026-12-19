@@ -34,10 +34,12 @@ test("loads with the right title, content and no errors", async ({ page }) => {
   const errors = watchErrors(page);
   await page.reload({ waitUntil: "networkidle" });
   await expect(page).toHaveTitle(`${profile.name} · ${profile.role}`);
-  await expect(page.locator("#top")).toContainText(profile.headline);
-  await expect(page.locator("#top")).toContainText(`${profile.role} at ${profile.company}`);
+  await expect(page.locator("#top")).toContainText(profile.role);
+  await expect(page.locator("#top")).toContainText(`${profile.company} · ${profile.location}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.name);
-  await expect(page.locator("body")).toContainText("Senior Associate Data Analyst");
+  await expect(page.locator("body")).toContainText("Strategy & Operations Analyst");
+  await expect(page.locator("body")).not.toContainText("Senior Associate");
+  await expect(page.locator("body")).not.toContainText("Senior Analyst");
   await expect(page.locator("body")).not.toContainText("Sales Strategy & Operations");
   for (const c of chapters) await expect(page.locator(`#${c.id}`)).toBeAttached();
   expect(errors).toEqual([]);
@@ -247,7 +249,7 @@ test("portrait shows when the photo loads and falls back to initials when it doe
 });
 
 test("hero numbers count up to their final values", async ({ page }) => {
-  const sheet = page.locator("figure[aria-labelledby=sheet-caption]");
+  const sheet = page.getByTestId("hero-stats");
   await sheet.scrollIntoViewIfNeeded();
   const nums = sheet.locator("dt span[aria-hidden]");
   await expect(nums).toHaveText(["$108M", "~$75M", "4.4×", "25+"]);
@@ -296,8 +298,9 @@ test("charts respond to clicks: stack steps, metrics, quarters, before/after", a
 
   await page.locator("#vtab-attribution").click();
   await panel.getByRole("button", { name: /CPA/ }).click();
-  await expect(panel).toContainText("new accounts it brought in");
-  await expect(panel.getByRole("button", { name: /CPA/ })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("metric-formula")).toContainText("new accounts it brought in");
+  await expect(panel.getByRole("button", { name: /CPA/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("metric-formula")).toContainText("CPA = Spend on the channel");
 
   await page.locator("#vtab-diagnosis").click();
   const quarter = panel.getByRole("radiogroup", { name: "Quarter shown" });
@@ -374,4 +377,20 @@ test("the timeline rail is present and every role renders its bullets", async ({
   await expect(rows).toHaveCount(5);
   for (const row of await rows.all()) expect(await row.locator("ul li").count()).toBeGreaterThanOrEqual(2);
   await expect(page.locator("#vibrant article ul > li")).toHaveCount(6);
+});
+
+test("the portrait is large, not a thumbnail", async ({ page }) => {
+  const box = await page.getByTestId("avatar").boundingBox();
+  const vw = page.viewportSize()!.width;
+  expect(box!.width).toBeGreaterThanOrEqual(Math.min(300, vw - 48)); // at least ~300px wide, or the screen
+  expect(box!.height / box!.width).toBeCloseTo(1.25, 1); // 4:5 portrait
+});
+
+test("the nav stays on one line at every width", async ({ page }) => {
+  const h = await page.locator("nav[aria-label=Primary]").evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  expect(h).toBeLessThanOrEqual(64);
+  const wrapped = await page
+    .locator("nav[aria-label=Primary] a")
+    .evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height > 40).map((a) => a.textContent));
+  expect(wrapped).toEqual([]);
 });

@@ -65,11 +65,11 @@ export default function Navbar() {
       }`}
     >
       <nav aria-label="Primary" className="container-x flex h-14 items-center justify-between gap-4">
-        <a href="#top" className="text-base font-medium" aria-label={`${profile.name}, back to top`}>
+        <a href="#top" className="shrink-0 whitespace-nowrap text-base font-medium" aria-label={`${profile.name}, back to top`}>
           {profile.name}
         </a>
 
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-4 md:flex lg:gap-6">
           {chapters.map((c) => {
             const current = active === c.id;
             return (
@@ -77,7 +77,7 @@ export default function Navbar() {
                 <a
                   href={`#${c.id}`}
                   aria-current={current ? "true" : undefined}
-                  className={`border-b py-1 text-sm transition-colors duration-150 ${
+                  className={`whitespace-nowrap border-b py-1 text-sm transition-colors duration-150 ${
                     current ? "border-accent text-ink" : "border-transparent text-ink-body hover:text-ink"
                   }`}
                 >
