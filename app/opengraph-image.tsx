@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
+import { profile } from "@/data/story";
 
-export const alt = "Thirunarayanan Raman: making numbers decisive";
+export const alt = `${profile.name}, ${profile.role} at ${profile.company}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,27 +15,24 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 72,
-          background: "#FAF7F2",
-          color: "#14110F",
+          padding: 80,
+          background: "#F7F4EE",
+          color: "#1F1B16",
           fontFamily: "Georgia, serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 24, letterSpacing: 4, textTransform: "uppercase" }}>
-          <div style={{ width: 14, height: 14, borderRadius: 14, background: "#FF6B4A" }} />
-          A Thirunarayanan Raman production
+        <div style={{ display: "flex", fontSize: 28, color: "#5E554A" }}>
+          {`${profile.company} · ${profile.location}`}
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 128, lineHeight: 1, letterSpacing: -4 }}>
-          <span>Making numbers</span>
-          <span style={{ color: "#4F46E5", fontStyle: "italic" }}>decisive.</span>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 96, lineHeight: 1.04, letterSpacing: -2 }}>{profile.name}</div>
+          <div style={{ marginTop: 20, fontSize: 40, color: "#5E554A" }}>
+            {`${profile.role} · ${profile.focus}`}
+          </div>
         </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 30 }}>
-          <span>A career in data, told in five chapters.</span>
-          <span style={{ background: "#14110F", color: "#FAF7F2", padding: "12px 24px", borderRadius: 999, fontSize: 24 }}>
-            Vibrant America
-          </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28 }}>
+          <div style={{ width: 16, height: 16, borderRadius: 4, background: "#0E6B5C" }} />
+          Revenue reporting, attribution and customer analytics
         </div>
       </div>
     ),

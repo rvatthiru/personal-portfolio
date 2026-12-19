@@ -1,16 +1,19 @@
 type SectionHeadingProps = {
-  eyebrow: string;
-  title: React.ReactNode;
-  kicker?: string;
+  label: string;
+  title: string;
+  intro?: string;
+  id?: string;
 };
 
-/** Compact section header used by every section below the hero. */
-export default function SectionHeading({ eyebrow, title, kicker }: SectionHeadingProps) {
+/** Section header: a quiet sentence-case label above a serif title. */
+export default function SectionHeading({ label, title, intro, id }: SectionHeadingProps) {
   return (
-    <div className="max-w-3xl">
-      <p className="eyebrow">{eyebrow}</p>
-      <h2 className="display-md mt-2">{title}</h2>
-      {kicker && <p className="mt-3 text-base leading-relaxed text-muted">{kicker}</p>}
+    <div className="max-w-2xl">
+      <p className="text-sm text-ink-muted">{label}</p>
+      <h2 id={id} className="title-md mt-1">
+        {title}
+      </h2>
+      {intro && <p className="mt-3 text-base leading-relaxed text-ink-body">{intro}</p>}
     </div>
   );
 }

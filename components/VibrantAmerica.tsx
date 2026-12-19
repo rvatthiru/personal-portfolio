@@ -1,182 +1,168 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MapPin } from "lucide-react";
 import { useRef, useState } from "react";
-import Reveal from "@/components/ui/Reveal";
+import EvidenceFlag from "@/components/ui/EvidenceFlag";
 import SectionHeading from "@/components/ui/SectionHeading";
 import SceneVisual from "@/components/vibrant/Visuals";
-import { accents } from "@/lib/accent";
 import { vibrant, vibrantScenes } from "@/data/story";
 
 export default function VibrantAmerica() {
   const [active, setActive] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const scene = vibrantScenes[active];
-  const a = accents[scene.accent];
 
   const select = (index: number, focus = false) => {
     const next = (index + vibrantScenes.length) % vibrantScenes.length;
     setActive(next);
-    if (focus) tabRefs.current[next]?.focus();
+    if (focus) {
+      const el = tabRefs.current[next];
+      el?.focus();
+      el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    switch (e.key) {
-      case "ArrowRight":
-      case "ArrowDown":
-        e.preventDefault();
-        select(active + 1, true);
-        break;
-      case "ArrowLeft":
-      case "ArrowUp":
-        e.preventDefault();
-        select(active - 1, true);
-        break;
-      case "Home":
-        e.preventDefault();
-        select(0, true);
-        break;
-      case "End":
-        e.preventDefault();
-        select(vibrantScenes.length - 1, true);
-        break;
+    const keys: Record<string, () => void> = {
+      ArrowRight: () => select(active + 1, true),
+      ArrowDown: () => select(active + 1, true),
+      ArrowLeft: () => select(active - 1, true),
+      ArrowUp: () => select(active - 1, true),
+      Home: () => select(0, true),
+      End: () => select(vibrantScenes.length - 1, true),
+    };
+    const run = keys[e.key];
+    if (run) {
+      e.preventDefault();
+      run();
     }
   };
 
   const blocks = [
     { label: "Problem", body: scene.situation },
-    { label: "Action", body: scene.action },
+    { label: "What I did", body: scene.action },
     { label: "Result", body: scene.result },
   ];
 
   return (
-    <section id="vibrant" className="section-y relative">
+    <section id="vibrant" className="section-y border-t border-line">
       <div className="container-x">
-        <SectionHeading eyebrow="Current role" title="Vibrant America" />
+        <SectionHeading label={`Current role · ${vibrant.period}`} title="Vibrant America" />
 
-        {/* Role card */}
-        <Reveal className="mt-6">
-          <div className="card p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-              <div className="min-w-0">
-                <h3 className="font-display text-2xl leading-tight tracking-tight sm:text-3xl">{vibrant.role}</h3>
-                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                  <span className="font-mono">{vibrant.period}</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden />
-                    {vibrant.location}
+        <article className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr] lg:gap-12">
+          <header>
+            <h3 className="text-lg font-medium">{vibrant.role}</h3>
+            <p className="text-base text-ink-body">{vibrant.focus}</p>
+            <p className="mt-2 text-sm text-ink-muted">
+              {vibrant.location} · {vibrant.context}
+            </p>
+          </header>
+          <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+            {vibrant.bullets.map((b) => (
+              <li key={b} className="flex gap-3 text-[15px] leading-relaxed text-ink-body">
+                <span className="mt-[9px] h-1 w-1 shrink-0 bg-ink-muted" aria-hidden />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <h3 id="built-heading" className="mt-12 text-lg font-medium">
+          What I built
+        </h3>
+        <div className="mt-4 grid gap-4 xl:grid-cols-[14rem_1fr] xl:gap-6">
+          <div
+            role="tablist"
+            aria-labelledby="built-heading"
+            aria-orientation="horizontal"
+            onKeyDown={onKeyDown}
+            className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-1 md:-mx-8 md:px-8 xl:mx-0 xl:flex-col xl:overflow-visible xl:px-0 xl:pb-0"
+          >
+            {vibrantScenes.map((s, i) => {
+              const selected = i === active;
+              return (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    tabRefs.current[i] = el;
+                  }}
+                  role="tab"
+                  id={`vtab-${s.id}`}
+                  aria-selected={selected}
+                  aria-controls="vpanel"
+                  tabIndex={selected ? 0 : -1}
+                  type="button"
+                  onClick={() => select(i)}
+                  className={`flex h-10 shrink-0 items-center justify-between gap-4 rounded-lg border px-3 text-left text-sm transition-colors duration-150 ${
+                    selected
+                      ? "border-line bg-paper text-ink shadow-sm"
+                      : "border-transparent text-ink-body hover:bg-raised hover:text-ink"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${selected ? "bg-accent" : "bg-transparent"}`}
+                      aria-hidden
+                    />
+                    {s.tab}
                   </span>
-                  <span>{vibrant.context}</span>
+                  <span className="hidden font-mono text-xs tabular-nums text-ink-muted xl:block" aria-hidden>
+                    {s.metric.value}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="tabpanel"
+            id="vpanel"
+            aria-labelledby={`vtab-${scene.id}`}
+            tabIndex={0}
+            className="card min-w-0 p-5 md:p-6"
+          >
+            <motion.div
+              key={scene.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span className="text-[28px] font-medium leading-none tabular-nums tracking-tight">
+                    {scene.metric.value}
+                  </span>
+                  <span className="text-sm text-ink-body">{scene.metric.label}</span>
+                  <EvidenceFlag flag={scene.metric.flag} />
+                </div>
+                <h4 className="mt-4 text-xl font-medium leading-snug">{scene.title}</h4>
+
+                <dl className="mt-4 space-y-3">
+                  {blocks.map((b) => (
+                    <div key={b.label} className="grid gap-1 sm:grid-cols-[6rem_1fr] sm:gap-4">
+                      <dt className="text-sm font-medium text-ink-muted sm:pt-px">{b.label}</dt>
+                      <dd className="text-[15px] leading-relaxed text-ink-body">{b.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                {scene.caveat && (
+                  <p className="mt-4 border-l-2 border-line-strong pl-3 text-sm text-ink-body">{scene.caveat}</p>
+                )}
+
+                <p className="mt-4 font-mono text-xs text-ink-muted">
+                  <span className="sr-only">Tools: </span>
+                  {scene.tools.join(" · ")}
                 </p>
               </div>
-            </div>
 
-            <ul className="mt-5 grid gap-x-8 gap-y-3 md:grid-cols-2">
-              {vibrant.bullets.map((b) => (
-                <li key={b} className="flex gap-3 text-[0.95rem] leading-relaxed text-ink-soft">
-                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-iris" aria-hidden />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
+              <div className="min-w-0">
+                <SceneVisual id={scene.id} />
+              </div>
+            </motion.div>
           </div>
-        </Reveal>
-
-        {/* Explorer */}
-        <Reveal className="mt-8">
-          <p className="eyebrow">What I built here</p>
-          <div className="mt-3 grid gap-4 xl:grid-cols-[13.5rem_1fr] xl:gap-6">
-            <div
-              role="tablist"
-              aria-label="Vibrant America projects"
-              aria-orientation="horizontal"
-              onKeyDown={onKeyDown}
-              className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 xl:mx-0 xl:flex-col xl:gap-1.5 xl:overflow-visible xl:px-0 xl:pb-0"
-            >
-              {vibrantScenes.map((s, i) => {
-                const selected = i === active;
-                return (
-                  <button
-                    key={s.id}
-                    ref={(el) => {
-                      tabRefs.current[i] = el;
-                    }}
-                    role="tab"
-                    id={`vtab-${s.id}`}
-                    aria-selected={selected}
-                    aria-controls="vpanel"
-                    tabIndex={selected ? 0 : -1}
-                    type="button"
-                    onClick={() => select(i)}
-                    className={`flex shrink-0 items-center justify-between gap-3 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors xl:rounded-2xl xl:py-2.5 ${
-                      selected
-                        ? "border-ink bg-ink text-canvas"
-                        : "border-line bg-paper text-ink-soft hover:border-ink/40"
-                    }`}
-                  >
-                    <span className="whitespace-nowrap">{s.tab}</span>
-                    <span
-                      className={`hidden font-mono text-xs xl:block ${selected ? "text-white/70" : "text-muted"}`}
-                      aria-hidden
-                    >
-                      {s.metric.value}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              role="tabpanel"
-              id="vpanel"
-              aria-labelledby={`vtab-${scene.id}`}
-              tabIndex={0}
-              className="card min-w-0 overflow-hidden !rounded-3xl p-4 sm:p-6"
-            >
-              <motion.div
-                key={scene.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="grid gap-5 lg:grid-cols-[1fr_1.05fr] lg:gap-7"
-              >
-                <div className="min-w-0">
-                  <span className="inline-flex items-baseline gap-2 rounded-full border border-line bg-canvas px-3 py-1">
-                    <span className="font-display text-lg font-semibold leading-none">{scene.metric.value}</span>
-                    <span className="text-xs text-muted">{scene.metric.label}</span>
-                  </span>
-                  <h3 className="display-md mt-3">{scene.title}</h3>
-
-                  <dl className="mt-4 space-y-3">
-                    {blocks.map((b) => (
-                      <div key={b.label} className="grid gap-0.5 sm:grid-cols-[4.75rem_1fr] sm:gap-3">
-                        <dt className={`font-mono text-[0.68rem] font-medium uppercase tracking-[0.16em] ${a.text} sm:pt-1`}>
-                          {b.label}
-                        </dt>
-                        <dd className="text-[0.92rem] leading-relaxed text-ink-soft">{b.body}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  {scene.caveat && <p className="mt-3 text-sm text-muted">Note: {scene.caveat}</p>}
-
-                  <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tools used">
-                    {scene.tools.map((t) => (
-                      <li key={t} className="chip">
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="min-w-0 lg:h-[35rem]">
-                  <SceneVisual id={scene.id} />
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

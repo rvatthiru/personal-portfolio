@@ -13,11 +13,11 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#14110F",
-          color: "#FAF7F2",
+          background: "#1F1B16",
+          color: "#F7F4EE",
           fontSize: 34,
           fontFamily: "Georgia, serif",
-          borderRadius: 16,
+          borderRadius: 12,
         }}
       >
         TR

@@ -1,59 +1,37 @@
-"use client";
-
-import Reveal from "@/components/ui/Reveal";
+import EvidenceFlag from "@/components/ui/EvidenceFlag";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { accents } from "@/lib/accent";
 import { moreWork, sideProjects } from "@/data/story";
 
 export default function Projects() {
   return (
-    <section id="projects" className="section-y relative">
+    <section id="projects" className="section-y border-t border-line">
       <div className="container-x">
         <SectionHeading
-          eyebrow="More work"
+          label="More work"
           title="Other projects"
-          kicker="Each tag says how solid the result is: measured, modeled, live or designed."
+          intro="Each number carries a flag that says how solid it is: measured, live, designed or only a scenario."
         />
 
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {moreWork.map((w, i) => {
-            const a = accents[w.accent];
-            return (
-              <li key={w.title} className="flex">
-                <Reveal delay={(i % 3) * 0.05} y={16} className="flex w-full">
-                  <article className="card flex w-full flex-col !rounded-2xl p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="min-w-0 font-display text-lg leading-tight tracking-tight">{w.title}</h3>
-                      <span
-                        className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[0.62rem] font-medium uppercase tracking-[0.14em] ${a.soft} ${a.text}`}
-                      >
-                        {w.status}
-                      </span>
-                    </div>
-                    <p className={`mt-3 font-display text-3xl leading-none tracking-tight ${a.text}`}>{w.stat}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-soft">{w.line}</p>
-                  </article>
-                </Reveal>
-              </li>
-            );
-          })}
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          {moreWork.map((w) => (
+            <li key={w.title} className="card flex flex-col p-5">
+              <h3 className="text-base font-medium">{w.title}</h3>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <span className="text-2xl font-medium leading-none tabular-nums tracking-tight">{w.stat}</span>
+                <EvidenceFlag flag={w.flag} />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-ink-body">{w.line}</p>
+            </li>
+          ))}
         </ul>
 
-        <h3 className="eyebrow mt-8">Side projects from grad school</h3>
-        <ul className="mt-3 grid gap-4 sm:grid-cols-3">
+        <h3 className="mt-10 text-base font-medium">Graduate school projects</h3>
+        <ul className="mt-3 grid divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {sideProjects.map((p) => (
-            <li key={p.title} className="rounded-2xl border border-line bg-paper p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h4 className="font-display text-lg leading-tight tracking-tight">{p.title}</h4>
-                  <p className="mt-0.5 text-sm text-muted">{p.subtitle}</p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-display text-2xl leading-none text-iris-deep">{p.metric.value}</p>
-                  <p className="mt-1 text-[0.68rem] text-muted">{p.metric.label}</p>
-                </div>
-              </div>
-              <p className="mt-3 font-mono text-[0.7rem] text-muted">{p.tools.join(" · ")}</p>
+            <li key={p.title} className="py-4 sm:px-5 sm:first:pl-0">
+              <p className="text-[15px] font-medium">{p.title}</p>
+              <p className="text-sm text-ink-body">{p.subtitle}</p>
+              <p className="mt-2 font-mono text-xs tabular-nums text-ink-muted">{p.metric}</p>
             </li>
           ))}
         </ul>

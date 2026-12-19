@@ -1,24 +1,27 @@
 /**
- * All of the content lives here. Edit this file to change copy, numbers and links;
- * the components only render what they find.
+ * All copy, numbers and links live here. Components only render what they find.
  *
- * Numbers come from the job-hunt-portfolio works inventory (canonical, verified figures).
- * Never add a number here that is not in that inventory.
+ * Rules (from the job-hunt workspace CLAUDE.md, which is the source of truth):
+ * - Real titles only. Vibrant America = "Senior Associate Data Analyst" plus a focus line.
+ * - Only canonical numbers from WORKS_INVENTORY.md and the resume masters. Never invent one.
+ * - Every number carries an evidence flag that says how solid it is.
+ * - No internal data: no patient, clinic or customer names, no internal row counts.
  */
+
+import type { Flag } from "@/lib/accent";
 
 export const profile = {
   name: "Thirunarayanan Raman",
   initials: "TR",
-  role: "Senior Analyst, Sales Strategy & Operations",
+  role: "Senior Associate Data Analyst",
+  focus: "Revenue & GTM Analytics",
   company: "Vibrant America",
   location: "San Jose, CA",
+  relocation: "Open to relocation",
   email: "rvatthiru@gmail.com",
   linkedin: "https://www.linkedin.com/in/thirunarayanan-raman",
-  resume:
-    "https://drive.google.com/file/d/16_6ZrvXWoXIyaqSFytwp9hftk_3WHi7U/view?usp=sharing",
-  photo: "https://lh3.googleusercontent.com/d/18ECZkFHFAYhSf_fsIHOaJPfECAxrlJII",
-  photoFallback:
-    "https://drive.google.com/uc?export=view&id=18ECZkFHFAYhSf_fsIHOaJPfECAxrlJII",
+  linkedinHandle: "thirunarayanan-raman",
+  resume: "https://drive.google.com/file/d/16_6ZrvXWoXIyaqSFytwp9hftk_3WHi7U/view?usp=sharing",
 };
 
 /** Navigation, in page order. */
@@ -32,249 +35,213 @@ export const chapters = [
 
 /* ---------- Hero ---------- */
 
+export type Stat = { value: string; label: string; flag: Flag };
+
 export const hero = {
   pitch:
-    "I partner with sales leadership on planning, the weekly forecast and where to spend. The warehouse, the CRM and Slack all read the same numbers.",
-  stats: [
-    { value: 108, prefix: "$", suffix: "M", decimals: 0, label: "2025 revenue on one stack" },
-    { value: 75, prefix: "$", suffix: "M", decimals: 0, label: "2025 revenue traced to touchpoints" },
-    { value: 4.4, prefix: "", suffix: "x", decimals: 1, label: "Elite vs Low customer LTV by order 10" },
-    { value: 25, prefix: "", suffix: "+", decimals: 0, label: "people self-serving in Slack" },
-  ],
-  chips: [
-    "About 5 years in analytics",
-    "M.S. Business Analytics and AI, UT Dallas (GPA 3.97)",
+    "I build the revenue reporting, attribution and customer analytics that the COO and sales leaders of a $108M diagnostics lab plan from.",
+  credentials: [
+    "4+ years in analytics",
+    "M.S. Business Analytics & AI, UT Dallas, GPA 3.97",
     "Microsoft Data Analyst Associate",
   ],
+  stats: [
+    { value: "$108M", label: "2025 revenue of the business I report on", flag: "Reported" },
+    { value: "~$75M", label: "2025 revenue tracked to sales and marketing touchpoints", flag: "Tracked" },
+    { value: "4.4×", label: "Lifetime value of top vs bottom early spenders, by order 10", flag: "Measured" },
+    { value: "25+", label: "Colleagues using the Slack analytics assistant I built the data layer for", flag: "Live" },
+  ] satisfies Stat[],
 };
 
 /* ---------- Vibrant America ---------- */
 
 export const vibrant = {
-  period: "Aug 2025 – Present",
-  role: "Senior Analyst, Sales Strategy & Operations",
+  period: "Aug 2025 – present",
+  role: profile.role,
+  focus: profile.focus,
   location: "San Jose, CA",
-  context: "B2B diagnostics lab · 12K customers · 10.9K clinics",
-  summary:
-    "I partner with sales leadership on planning, the weekly forecast and where to spend. The warehouse, the CRM and Slack all read the same numbers.",
+  context: "B2B diagnostics lab serving clinics",
   bullets: [
-    "Partnered with the COO and 3 sales directors on planning for a $108M (2025) and $75M (2026) business, splitting growth into volume, average order value and new logos.",
-    "Owned the weekly forecast: pipeline and revenue in SQL, Excel and Power BI, with P75 baselines and one narrative for leadership and 20 reps.",
-    "Linked about $75M of tracked 2025 revenue to NRR, ARR, ROAS and CPA so leaders could reallocate spend by tradeoff.",
-    "Put Protect, Grow and Re-engage priorities into HubSpot with Hightouch, so reps worked from warehouse definitions.",
-    "Scaled self-serve analytics with a Cube-grounded Slack agent (about 50% fewer tokens per query, 25+ people), and co-authored data contracts after legacy models had obscured $2.5M.",
+    "Built weekly revenue and pipeline reporting in SQL and Power BI for the COO, 3 sales directors and 20 reps of a $108M B2B business",
+    "Broke Q2 revenue growth (+12.4% YoY) into order, price and new-customer drivers, showing higher order values were masking a drop in signups",
+    "Attributed ~$75M of tracked 2025 revenue across sales and marketing touchpoints and reported ROAS, CPA and NRR by channel",
+    "Automated lab turnaround alerts with Python, Airflow and Zendesk, cutting 75th-percentile receive-to-approve time by 44 hours (20%)",
+    "Built the dbt models and Cube.js metric layer behind a Slack AI analytics assistant now used by 25+ colleagues",
   ],
 };
 
-export type VibrantSceneId =
-  | "foundation"
-  | "attribution"
-  | "diagnosis"
-  | "crm"
-  | "cadence"
-  | "slack"
-  | "alerts";
+export type VibrantSceneId = "foundation" | "attribution" | "diagnosis" | "crm" | "reporting" | "slack" | "alerts";
 
 export type VibrantScene = {
   id: VibrantSceneId;
-  /** Short label used on the tab. */
   tab: string;
   title: string;
   situation: string;
   action: string;
   result: string;
   caveat?: string;
-  metric: { value: string; label: string };
+  metric: Stat;
   tools: string[];
-  accent: "iris" | "coral" | "lagoon" | "sun";
 };
 
 export const vibrantScenes: VibrantScene[] = [
   {
     id: "foundation",
-    tab: "Foundation",
-    title: "One source of truth",
-    situation:
-      "Commercial reporting had no shared definitions and broke whenever a source schema changed.",
+    tab: "Data foundation",
+    title: "One set of definitions for every report",
+    situation: "Commercial reporting had no shared definitions and broke whenever a source schema changed.",
     action:
-      "Built Airbyte, dbt, Cube.js and Power BI on ClickHouse and BigQuery, with data contracts agreed with IT. Fixing legacy model logic also made $2.5M of obscured revenue visible.",
-    result: "$183M of 2025 to 2026 revenue now reads from one governed stack.",
-    caveat: "The $2.5M is restored visibility, not new revenue.",
-    metric: { value: "$183M", label: "revenue on one stack" },
-    tools: ["Airbyte", "dbt", "Cube.js", "Power BI"],
-    accent: "iris",
+      "Built Airbyte ingestion, dbt models and a Cube.js metric layer on ClickHouse and BigQuery, and co-wrote data contracts with IT that catch schema changes before they break reports.",
+    result: "Fixing the legacy model logic restored visibility into $2.5M of revenue the old models had hidden.",
+    caveat: "Restored visibility, not new revenue.",
+    metric: { value: "$2.5M", label: "revenue visibility restored", flag: "Restored" },
+    tools: ["Airbyte", "dbt", "Cube.js", "BigQuery", "ClickHouse", "Power BI"],
   },
   {
     id: "attribution",
     tab: "Attribution",
-    title: "Where did the revenue come from?",
+    title: "Which touchpoints led to revenue",
     situation: "Channel spend was judged on clicks, not on the revenue each touchpoint led to.",
     action:
-      "Joined 1.22M touchpoints across about 40K contacts to orders with a multi-touch model on the warehouse.",
-    result:
-      "About $75M of 2025 revenue now traces to observed touchpoints, and each channel is read through NRR, ARR, ROAS and CPA.",
-    caveat: "Tracked revenue, not incremental revenue created.",
-    metric: { value: "$75M", label: "tracked 2025 revenue" },
+      "Built a multi-touch attribution model in SQL and dbt that joins sales and marketing touchpoints to orders, reported in Power BI.",
+    result: "About $75M of 2025 revenue now traces to observed touchpoints, and each channel is read through ROAS, CPA and NRR.",
+    caveat: "Tracked revenue, not incremental revenue.",
+    metric: { value: "~$75M", label: "2025 revenue tracked", flag: "Tracked" },
     tools: ["SQL", "dbt", "Power BI"],
-    accent: "coral",
   },
   {
     id: "diagnosis",
-    tab: "Diagnosis",
-    title: "Growth quietly changed shape",
-    situation: "H1 looked healthy on revenue, but nobody could say what was driving it.",
+    tab: "Growth diagnosis",
+    title: "Q2 growth came from price, not more orders",
+    situation: "First-half revenue looked healthy, but nobody could say what was driving it.",
     action:
-      "Split four markets (US, Europe, UK, Canada) into orders, AOV and new signups, then tested whether early spend predicts lifetime value.",
+      "Split four markets into orders, average order value and new signups, then tested whether a customer's early spend predicts lifetime value.",
     result:
-      "Q2 growth was AOV-led from the existing base while orders and signups fell. Elite early spenders reach 4.4x the lifetime value of Low spenders by order 10.",
-    caveat: "Findings from analysis, not outcomes I created.",
-    metric: { value: "+12.4%", label: "Q2 revenue, orders down 4.6%" },
-    tools: ["SQL", "Power BI", "Python"],
-    accent: "sun",
+      "Q2 revenue grew 12.4% to $31.01M on higher order values while orders fell 4.6%. Top early spenders reach 4.4× the lifetime value of the bottom tier by order 10.",
+    caveat: "Findings from analysis, not outcomes I caused.",
+    metric: { value: "+12.4%", label: "Q2 revenue vs Q2 last year", flag: "Measured" },
+    tools: ["SQL", "Python", "Power BI"],
   },
   {
     id: "crm",
     tab: "CRM",
-    title: "From warehouse to workflow",
-    situation: "Warehouse truth never reached the reps who had to act on it.",
+    title: "Warehouse scores in the CRM reps already use",
+    situation: "Customer health lived in the warehouse, out of reach of the reps who had to act on it.",
     action:
-      "Built an 11-signal customer health framework in Power BI, then synced Protect, Grow and Re-engage priorities into HubSpot with Hightouch.",
-    result: "SDRs and account owners work from CRM fields, not slide decks.",
-    metric: { value: "11", label: "named health signals" },
-    tools: ["HubSpot", "Hightouch", "dbt"],
-    accent: "lagoon",
+      "Built an 11-signal customer health framework in Power BI, then synced the scores and account priority tiers into HubSpot with Hightouch.",
+    result: "Reps and account owners work from HubSpot fields built on warehouse definitions instead of slide decks.",
+    metric: { value: "11", label: "customer health signals", flag: "Live" },
+    tools: ["HubSpot", "Hightouch", "dbt", "Power BI"],
   },
   {
-    id: "cadence",
-    tab: "Cadence",
-    title: "Every Monday, same numbers",
+    id: "reporting",
+    tab: "Reporting",
+    title: "Every Monday, one set of numbers",
     situation:
-      "Leaders got one-off spreadsheets with different baselines, and year-over-year views broke after the February 2026 pricing change.",
+      "Leaders got one-off spreadsheets with different baselines, and a February 2026 pricing change broke year-over-year views.",
     action:
-      "Built daily, weekly and monthly reports on P75 same-weekday baselines, plus a clinic priority matrix that stays valid after the restructure.",
-    result: "The COO, 3 sales directors and 20 reps plan from one picture.",
-    metric: { value: "24", label: "people on one cadence" },
-    tools: ["SQL", "Python", "Airflow"],
-    accent: "iris",
+      "Built daily, weekly and monthly revenue emails on 75th-percentile same-weekday baselines, with checks that hold a send when totals don't match the database.",
+    result:
+      "The COO, 3 sales directors and 20 reps plan from one picture. A reconciliation check also caught a caching bug that overstated year-to-date revenue by $575K.",
+    caveat: "The $575K dashboard fix is in an open pull request.",
+    metric: { value: "24", label: "leaders and reps on one cadence", flag: "Live" },
+    tools: ["SQL", "Python", "Airflow", "BigQuery"],
   },
   {
     id: "slack",
-    tab: "Slack AI",
-    title: "Ask, don't ticket",
+    tab: "Slack AI layer",
+    title: "Answers in Slack from governed definitions",
     situation: "Leaders waited on analysts for questions the warehouse could already answer.",
     action:
-      "Grounded Viktor AI in Slack with a Cube.js semantic layer, so it stops re-discovering tables and joins on every query.",
-    result: "About 50% fewer tokens per query, and 25+ people self-serving.",
-    metric: { value: "25+", label: "people self-serving" },
-    tools: ["Cube.js", "Slack", "dbt"],
-    accent: "coral",
+      "Built the dbt models and Cube.js metric layer behind Viktor AI in Slack, so it reads predefined tables, joins and metrics instead of rediscovering the schema on every question.",
+    result: "About 50% fewer tokens per query, and 25+ colleagues use it.",
+    metric: { value: "25+", label: "colleagues using it", flag: "Live" },
+    tools: ["Cube.js", "dbt", "BigQuery", "Slack"],
   },
   {
     id: "alerts",
     tab: "Lab alerts",
-    title: "Catch it before it slips",
+    title: "Stuck samples flagged before they slip",
     situation: "Stuck samples and skipped runs in two clinical labs had no automatic alert.",
     action:
-      "Built Airflow-scheduled alerts routed to lab managers by email, with each issue tracked as a Zendesk ticket.",
-    result: "Receive-to-approve P75 fell from 221h to 177h after rollout.",
-    caveat: "Before and after windows (Aug to Oct 2025 vs Nov 2025 to Jan 2026), not a controlled test.",
-    metric: { value: "-44h", label: "receive-to-approve P75" },
-    tools: ["Airflow", "Python", "Zendesk"],
-    accent: "lagoon",
+      "Built Python alerts scheduled in Airflow that email the lab managers and open a Zendesk ticket for each issue.",
+    result:
+      "75th-percentile receive-to-approve time fell from 221 to 177 hours, and run-to-raw-result time fell 64.6%.",
+    caveat: "Before and after windows (Aug–Oct 2025 vs Nov 2025–Jan 2026), not a controlled test.",
+    metric: { value: "−44h", label: "receive-to-approve, 75th percentile", flag: "Measured" },
+    tools: ["Python", "Airflow", "Zendesk API"],
   },
 ];
 
-/* ---------- Real numbers behind each scene visual ---------- */
+/* ---------- Numbers behind each scene visual (all canonical) ---------- */
 
 export const sceneData = {
   foundation: {
-    steps: [
-      { name: "Airbyte", note: "ingest", color: "#a5b4fc" },
-      { name: "ClickHouse · BigQuery", note: "warehouse", color: "#5eead4" },
-      { name: "dbt", note: "model + contracts", color: "#fdba74" },
-      { name: "Cube.js", note: "semantic layer", color: "#f0abfc" },
-      { name: "Power BI · HubSpot · Slack", note: "deliver", color: "#fde68a" },
-    ],
-    tiles: [
-      { value: 215848, label: "orders in 2025", decimals: 0, prefix: "", suffix: "" },
-      { value: 12042, label: "customers", decimals: 0, prefix: "", suffix: "" },
-      { value: 10877, label: "clinics", decimals: 0, prefix: "", suffix: "" },
+    stack: [
+      { name: "Airbyte", role: "Ingest" },
+      { name: "ClickHouse · BigQuery", role: "Warehouse" },
+      { name: "dbt", role: "Models and tests" },
+      { name: "Cube.js", role: "Metric layer" },
+      { name: "Power BI · HubSpot · Slack", role: "Where people read it" },
     ],
   },
   attribution: {
+    total: 108,
     tracked: 75,
-    touchpoints: { value: 1.22, suffix: "M", label: "touchpoints" },
-    contacts: { value: 40, suffix: "K", label: "contacts" },
-    mix: [
-      { label: "Sales activity", k: 523, color: "#a5b4fc" },
-      { label: "Transactions", k: 346, color: "#fdba74" },
-      { label: "Email marketing", k: 131, color: "#f0abfc" },
-      { label: "Website", k: 111, color: "#5eead4" },
-      { label: "Lead capture", k: 35, color: "#fde68a" },
-      { label: "Lifecycle", k: 31, color: "#93c5fd" },
-      { label: "Clinical", k: 14, color: "#fca5a5" },
-    ],
     metrics: [
-      { k: "NRR", line: "Did existing customers grow, after churn?", color: "#a5b4fc" },
-      { k: "ARR", line: "The yearly run-rate teams plan against.", color: "#5eead4" },
-      { k: "ROAS", line: "Revenue touched per dollar of spend.", color: "#fdba74" },
-      { k: "CPA", line: "What it cost to win a new account.", color: "#f0abfc" },
+      { k: "ROAS", line: "Revenue touched per dollar of spend" },
+      { k: "CPA", line: "What it cost to win a new account" },
+      { k: "NRR", line: "Did existing customers grow, after churn" },
     ],
   },
   diagnosis: {
     rows: [
       { label: "Revenue", q1: 22.0, q2: 12.4 },
       { label: "Orders", q1: 6.2, q2: -4.6 },
-      { label: "AOV", q1: 14.9, q2: 17.8 },
+      { label: "Average order value", q1: 14.9, q2: 17.8 },
     ],
-    tiles: [
-      { value: -36, suffix: "%", label: "new signups, Q2 YoY", prefix: "", decimals: 0 },
-      { value: 4.4, suffix: "x", label: "Elite vs Low LTV by order 10", prefix: "", decimals: 1 },
-    ],
-    note: "Four markets, Q1 vs Q2 growth year over year",
+    signups: -36,
+    ltv: 4.4,
   },
   crm: {
+    flow: ["dbt", "Hightouch", "HubSpot"],
     signals: [
-      "Failed to Launch",
-      "Bundle Defector",
+      "Failed to launch",
+      "Bundle defector",
       "Ghosted VIP",
-      "High Ticket Volume",
-      "Slipping Away",
+      "High ticket volume",
+      "Slipping away",
       "Churned",
-      "AOV Bleed",
-      "VA Dependency",
-      "Margin Bleed",
+      "AOV bleed",
+      "Margin bleed",
+      "VA dependency",
       "Nurture",
       "Healthy",
     ],
-    tiers: [
-      { name: "Protect", color: "#5eead4" },
-      { name: "Grow", color: "#a5b4fc" },
-      { name: "Re-engage", color: "#fdba74" },
-    ],
+    tiers: ["Protect", "Grow", "Re-engage"],
   },
-  cadence: {
+  reporting: {
     rhythm: [
-      { name: "Daily", note: "P75 same-weekday baseline" },
-      { name: "Weekly", note: "Week over week, same baseline" },
-      { name: "Monthly", note: "Year over year, pre-restructure aware" },
+      { name: "Daily", note: "vs the 75th percentile of the same weekday" },
+      { name: "Weekly", note: "week over week on the same baseline" },
+      { name: "Monthly", note: "year over year, aware of the Feb 2026 pricing change" },
     ],
     audience: [
-      { role: "COO", count: 1, color: "#fdba74" },
-      { role: "Sales directors", count: 3, color: "#a5b4fc" },
-      { role: "Reps", count: 20, color: "#5eead4" },
+      { role: "COO", count: 1 },
+      { role: "Sales directors", count: 3 },
+      { role: "Reps", count: 20 },
     ],
   },
   slack: {
     tokens: { before: 100, after: 50 },
-    users: 25,
+    path: ["Question in Slack", "Viktor AI", "Cube.js metrics", "BigQuery · ClickHouse"],
   },
   alerts: {
-    window: "Aug to Oct 2025 vs Nov 2025 to Jan 2026",
+    window: "Aug–Oct 2025 vs Nov 2025–Jan 2026",
+    flow: ["Detect in Airflow", "Email lab manager", "Zendesk ticket"],
     rows: [
-      { label: "Receive to approve", stat: "P75", before: 221, after: 177, delta: "-44h", pct: "-19.9%" },
-      { label: "Aliquot to run finish", stat: "P99", before: 169, after: 122, delta: "-47h", pct: "-27.8%" },
-      { label: "Run to raw result", stat: "P75", before: 41, after: 14.5, delta: "-26.5h", pct: "-64.6%" },
+      { label: "Receive to approve", before: 221, after: 177, delta: "−44h · −19.9%" },
+      { label: "Run to raw result", before: 41, after: 14.5, delta: "−26.5h · −64.6%" },
     ],
   },
 } as const;
@@ -288,9 +255,6 @@ export type Role = {
   company: string;
   location: string;
   bullets: string[];
-  tools: string[];
-  metric: { value: string; label: string };
-  accent: "iris" | "coral" | "lagoon" | "sun";
 };
 
 export const experience: Role[] = [
@@ -301,26 +265,20 @@ export const experience: Role[] = [
     company: "Federal Home Loan Bank of Dallas",
     location: "Irving, TX",
     bullets: [
-      "Built an Excel, SQL and Power BI utilization model that scored quiet accounts and surfaced $15M+ in pipeline for sales outreach.",
-      "Automated intake-to-payment workflows. Processing delays fell 40%, and on-time disbursements rose 60%.",
+      "Built a member-utilization dashboard in SQL and Power BI that flagged under-active accounts and surfaced $15M+ in lending opportunities",
+      "Automated loan-document intake with Power Apps, Power Automate and SQL, cutting processing delays 40%",
     ],
-    tools: ["Excel", "SQL", "Power BI", "Power Platform"],
-    metric: { value: "$15M+", label: "pipeline surfaced" },
-    accent: "iris",
   },
   {
     kind: "education",
     period: "Aug 2023 – May 2025",
-    role: "M.S. in Business Analytics and AI",
+    role: "M.S. Business Analytics and Artificial Intelligence (STEM)",
     company: "The University of Texas at Dallas",
     location: "Richardson, TX",
     bullets: [
-      "GPA 3.97. Coursework in predictive analytics, big data, machine learning, A/B testing and LLMs.",
-      "Built COSMO.ai, a chatbot for the UT Dallas website.",
+      "GPA 3.97 · Scholar with High Distinction · Dean's Excellence Scholarship",
+      "Coursework in predictive analytics, machine learning, A/B testing and LLMs",
     ],
-    tools: ["Machine learning", "A/B testing", "LLMs"],
-    metric: { value: "3.97", label: "GPA" },
-    accent: "sun",
   },
   {
     kind: "role",
@@ -329,142 +287,76 @@ export const experience: Role[] = [
     company: "UST",
     location: "Aliso Viejo, CA",
     bullets: [
-      "Built a demand forecast (Prophet, RMSE 2.68) that finance and go-to-market leads used for planning and targets.",
-      "Built signal-based scoring and routing for SDR and AE conversion: conversion up 6%, CAC down $300 per user.",
+      "Built a Prophet demand forecast (RMSE 2.68 on holdout) used for FY25 revenue planning and target setting",
+      "Built signal-based lead scoring and routing for SDRs and AEs, lifting conversion 6% and cutting CAC by $300 per user",
     ],
-    tools: ["Prophet", "Python", "SQL"],
-    metric: { value: "+6%", label: "SDR and AE conversion" },
-    accent: "lagoon",
   },
   {
     kind: "role",
     period: "Apr 2022 – Jul 2023",
-    role: "Data Analyst – Vendor Journey",
+    role: "Associate Analyst II",
     company: "Newell Brands",
-    location: "India",
+    location: "Chennai, India",
     bullets: [
-      "Built partner scorecards in Power BI across 100+ accounts so managers had one ranked book of business. On-time compliance rose 20%.",
-      "Drove $2.5M in annual savings by focusing coverage on top partners instead of the long tail.",
-      "Cut partner onboarding time 50% by automating request and approval workflows in Power Platform.",
+      "Analyzed spend across 100+ partner accounts and refocused coverage on top partners, delivering $2.5M in annual savings",
+      "Built Power BI partner scorecards for leadership reviews, raising on-time compliance 20%",
     ],
-    tools: ["Power BI", "Power Apps", "SQL", "Python"],
-    metric: { value: "$2.5M", label: "annual savings" },
-    accent: "coral",
   },
   {
     kind: "role",
     period: "Aug 2020 – Apr 2022",
     role: "Programmer Analyst",
     company: "Cognizant Technology Solutions",
-    location: "India",
+    location: "Chennai, India",
     bullets: [
-      "Showed 12% higher churn in underpriced regions and quantified the revenue risk for pricing and retention.",
-      "Cut high-priority SLA breaches 40% through ServiceNow root-cause analysis and a process redesign.",
-      "Automated executive reporting from Hadoop into Power BI, cutting leadership time-to-insight 20%.",
+      "Analyzed pricing and consumption data for a utility client, finding 12% higher churn in underpriced regions",
+      "Ran root-cause analysis on ServiceNow incidents and redesigned escalation, reducing high-priority SLA breaches 40%",
     ],
-    tools: ["Power BI", "SQL", "Hadoop", "ServiceNow"],
-    metric: { value: "20%", label: "faster time-to-insight" },
-    accent: "iris",
   },
 ];
 
 /* ---------- Projects ---------- */
 
-export type MoreWork = {
-  title: string;
-  status: "Live" | "Measured" | "Modeled" | "Designed";
-  stat: string;
-  line: string;
-  accent: "iris" | "coral" | "lagoon" | "sun";
-};
+export type MoreWork = { title: string; stat: string; flag: Flag; line: string };
 
 export const moreWork: MoreWork[] = [
   {
-    title: "Top 7% drive 64%",
-    status: "Measured",
-    stat: "834",
-    line: "Champion customers (about 7%) generate $116.8M, roughly 64% of combined revenue.",
-    accent: "iris",
-  },
-  {
-    title: "Territory gap analysis",
-    status: "Measured",
-    stat: "$100K/mo",
-    line: "Decomposed a top rep's revenue gap into product mix, account attrition and timing.",
-    accent: "coral",
-  },
-  {
-    title: "Lab Tour event ROI",
-    status: "Measured",
+    title: "Lab tour event ROI",
     stat: "+$4,072",
-    line: "Typical matched clinic vs a lookalike over 120 days. Judged on incremental, not total, revenue.",
-    accent: "lagoon",
+    flag: "Measured",
+    line: "Typical attending clinic vs a matched lookalike over 120 days, judged on incremental revenue rather than total revenue.",
   },
   {
-    title: "Premium cross-sell",
-    status: "Modeled",
-    stat: "$2.8M/mo",
-    line: "80% of practices order one $500+ panel. The attach opportunity is a scenario, not booked revenue.",
-    accent: "sun",
+    title: "Premium cross-sell sizing",
+    stat: "~$2.8M/mo",
+    flag: "Scenario",
+    line: "80% of practices order a single $500+ test. The attach opportunity is a sizing scenario, not booked revenue.",
   },
   {
-    title: "HubSpot lifecycle workflows",
-    status: "Live",
-    stat: "Order 1-3",
-    line: "First, second, third order and report-ready workflows, fed by dbt through Hightouch.",
-    accent: "iris",
+    title: "HubSpot order workflows",
+    stat: "Orders 1–3",
+    flag: "Live",
+    line: "First, second and third order and report-ready workflows in HubSpot, fed from dbt through Hightouch.",
   },
   {
     title: "Provider email strategy",
-    status: "Designed",
     stat: "11.3%",
-    line: "Unsubscribe rate in the best segment drove a two-per-week cap and six lifecycle series.",
-    accent: "coral",
+    flag: "Designed",
+    line: "The unsubscribe rate in the best segment led to a two-per-week send cap and six lifecycle series.",
   },
 ];
 
 export const sideProjects = [
-  {
-    title: "COSMO.ai",
-    subtitle: "Chatbot for the UT Dallas website",
-    metric: { value: "87%", label: "answer accuracy" },
-    tools: ["Mistral AI", "LlamaIndex", "FastAPI"],
-  },
-  {
-    title: "SMART Inventory",
-    subtitle: "Demand forecasting and inventory optimization",
-    metric: { value: "7.5%", label: "less excess inventory" },
-    tools: ["SARIMAX", "Python", "EOQ"],
-  },
-  {
-    title: "Cirrhosis outcomes",
-    subtitle: "Multi-class prediction on patient data",
-    metric: { value: "83%", label: "model accuracy" },
-    tools: ["XGBoost", "Databricks", "MLflow"],
-  },
+  { title: "COSMO.ai", subtitle: "Chatbot for the UT Dallas website", metric: "87% answer accuracy" },
+  { title: "SMART inventory", subtitle: "Demand forecasting and inventory optimization", metric: "7.5% less excess stock" },
+  { title: "Cirrhosis outcomes", subtitle: "Multi-class prediction on patient data", metric: "83% accuracy" },
 ];
 
-/* ---------- Skills ---------- */
+/* ---------- Skills (literal tools only) ---------- */
 
 export const skills = [
-  {
-    name: "Revenue analytics",
-    accent: "iris",
-    items: ["Attribution", "Forecasting", "Pipeline health", "Excel"],
-  },
-  {
-    name: "Data stack",
-    accent: "coral",
-    items: ["SQL", "Python", "dbt", "Airbyte", "BigQuery", "ClickHouse"],
-  },
-  {
-    name: "CRM and BI",
-    accent: "lagoon",
-    items: ["HubSpot", "Hightouch", "Power BI", "Cube.js"],
-  },
-  {
-    name: "AI and ML",
-    accent: "sun",
-    items: ["Viktor AI", "Prophet", "XGBoost", "LLMs", "Cursor"],
-  },
-] as const;
+  { name: "Analysis", items: ["SQL", "Python (pandas)", "Excel", "Forecasting", "Cohort and LTV analysis", "Attribution"] },
+  { name: "BI and reporting", items: ["Power BI", "DAX", "KPI design", "Executive dashboards", "Automated reporting"] },
+  { name: "Data stack", items: ["dbt", "Airflow", "Airbyte", "BigQuery", "ClickHouse", "Cube.js", "SQL Server", "MySQL"] },
+  { name: "CRM, ML and AI", items: ["HubSpot", "Hightouch", "Zendesk API", "Prophet", "K-means", "XGBoost", "Claude", "Cursor"] },
+];

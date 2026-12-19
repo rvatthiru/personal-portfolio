@@ -1,8 +1,12 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * One warm neutral ramp (paper and ink) and one accent (specimen-label teal).
+ * Color carries meaning only: the accent marks the primary action, the selected tab
+ * and the series that matters in a chart. Everything else stays neutral.
+ */
 const config: Config = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./data/**/*.{js,ts,jsx,tsx,mdx}",
@@ -14,34 +18,25 @@ const config: Config = {
         xs: "420px",
       },
       colors: {
-        canvas: "#FAF7F2",
-        paper: "#FFFFFF",
+        canvas: "#F7F4EE",
+        paper: "#FDFBF7",
+        raised: "#EFE9DF",
         ink: {
-          DEFAULT: "#14110F",
-          soft: "#2A2521",
+          DEFAULT: "#1F1B16",
+          body: "#5E554A",
+          muted: "#736A5F",
         },
-        muted: "#5B554E",
-        line: "#E7E0D5",
-        iris: {
-          DEFAULT: "#4F46E5",
-          deep: "#3730A3",
-          soft: "#EEF0FF",
+        line: {
+          DEFAULT: "rgb(31 27 22 / 0.10)",
+          strong: "rgb(31 27 22 / 0.20)",
         },
-        coral: {
-          DEFAULT: "#FF6B4A",
-          deep: "#C2410C",
-          soft: "#FFEDE7",
+        accent: {
+          DEFAULT: "#0E6B5C",
+          deep: "#0A4F44",
+          soft: "#E2EDE9",
         },
-        lagoon: {
-          DEFAULT: "#0D9488",
-          deep: "#0F766E",
-          soft: "#E3F6F3",
-        },
-        sun: {
-          DEFAULT: "#F5B83D",
-          deep: "#A16207",
-          soft: "#FFF4D6",
-        },
+        pos: "#2F7D4F",
+        neg: "#B4443A",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
@@ -49,17 +44,11 @@ const config: Config = {
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 0 rgba(20,17,15,0.04), 0 12px 32px -12px rgba(20,17,15,0.18)",
-        lift: "0 2px 0 rgba(20,17,15,0.04), 0 28px 60px -24px rgba(20,17,15,0.35)",
+        sm: "0 1px 2px rgb(0 0 0 / 0.05)",
+        float: "0 8px 24px rgb(0 0 0 / 0.06)",
       },
-      keyframes: {
-        pulseDot: {
-          "0%, 100%": { opacity: "1", transform: "scale(1)" },
-          "50%": { opacity: "0.35", transform: "scale(0.7)" },
-        },
-      },
-      animation: {
-        "pulse-dot": "pulseDot 1.8s ease-in-out infinite",
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },
